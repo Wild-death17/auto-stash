@@ -1,0 +1,36 @@
+{
+  "name": "auto-stash",
+  "displayName": "Auto Stash",
+  "description": "Switch Git branches with automatic stash and restore — never lose uncommitted changes again.",
+  "version": "1.0.0",
+  "publisher": "MosheCohen",
+  "license": "MIT",
+  "icon": "auto-stash-icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Wild-death17/auto-stash"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "keywords": [
+    "git",
+    "stash",
+    "branch",
+    "checkout",
+    "auto"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "autoStash.switchBranch",
+        "title": "Auto Stash: Switch Branch",
+        "icon": "$(git-branch)"
+      }
+    ]
+  }
+}
