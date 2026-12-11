@@ -23,7 +23,7 @@ const getCurrentBranch = (cwd) => {
 
 const getBranches = (cwd) => {
   return git(['branch', '--format=%(refname:short)'], cwd)
-    .split('\n')
+    .split(/\r?\n/)
     .filter(Boolean)
 }
 
@@ -34,7 +34,7 @@ const hasChanges = (cwd) => {
 const matchStashForBranch = (branch, cwd) => {
   const stashes = git(['stash', 'list'], cwd)
   if (!stashes) return false
-  const match = stashes.split('\n').find(s => s.endsWith(`${STASH_PREFIX}${branch}`))
+  const match = stashes.split(/\r?\n/).find(s => s.endsWith(`${STASH_PREFIX}${branch}`))
   if (!match) return false
   return match
 }
