@@ -1,5 +1,5 @@
 const vscode = require('vscode')
-const { execSync } = require('child_process')
+const { execFileSync } = require('child_process')
 // ── Config ────────────────────────────────────────────
 const STASH_PREFIX = 'autostash::'
 // ── Helpers ───────────────────────────────────────────
@@ -9,30 +9,30 @@ const getGitRepo = () => {
   return folders[0].uri.fsPath
 }
 
-const git = (cmd, cwd) => {
-  return execSync(`git ${cmd}`, { cwd }).toString().trim()
+const git = (args, cwd) => {
+  return execFileSync('git', args, {cwd, encoding: 'utf8'}).trim()
 }
 
 const getCurrentBranch = (cwd) => {
   try {
-    return git('symbolic-ref --short HEAD', cwd)
+    return git(['symbolic-ref', '--short', 'HEAD'], cwd)
   } catch {
     return null
   }
 }
 
 const getBranches = (cwd) => {
-  return git('branch --format=%(refname:short)', cwd)
+  return git(['branch', '--format=%(refname:short)'], cwd)
     .split('\n')
     .filter(Boolean)
 }
 
 const hasChanges = (cwd) => {
-  return git('status --porcelain', cwd).length > 0
+  return git(['status', '--porcelain'], cwd).length > 0
 }
 
 const matchStashForBranch = (branch, cwd) => {
-  const stashes = git('stash list', cwd)
+  const stashes = git(['stash', 'list'], cwd)
   if (!stashes) return false
   const match = stashes.split('\n').find(s => s.endsWith(`${STASH_PREFIX}${branch}`))
   if (!match) return false
@@ -43,19 +43,19 @@ const clearStashForBranch = (branch, cwd) => {
   const match = matchStashForBranch(branch, cwd)
   if (!match) return false
   const stashId = match.split(':')[0]
-  git(`stash drop ${stashId}`, cwd)
+  git(['stash', 'drop', stashId], cwd)
 }
 
 const stashForBranch = (branch, cwd) => {
   clearStashForBranch(branch, cwd)
-  git(`stash push --include-untracked -m "${STASH_PREFIX}${branch}"`, cwd)
+  git(['stash', 'push', '--include-untracked', '-m', `${STASH_PREFIX}${branch}`], cwd)
 }
 
 const popStashForBranch = (branch, cwd) => {
   const match = matchStashForBranch(branch, cwd)
   if (!match) return false
   const stashId = match.split(':')[0]
-  git(`stash pop ${stashId}`, cwd)
+  git(['stash', 'pop', stashId], cwd)
   return true
 }
 
@@ -105,7 +105,7 @@ const switchBranch = async () => {
       vscode.window.showInformationMessage(`📦 Stashed changes from "${current}"`)
     }
 
-    git(`checkout ${selected}`, cwd)
+    git(['checkout', selected], cwd)
 
     const restored = popStashForBranch(selected, cwd)
     if (restored)
